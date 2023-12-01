@@ -1,19 +1,17 @@
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
+from sqlalchemy.orm import relationship
 from datetime import datetime
-from app import db
-import string
-import random
+from . import db
 
 class Url(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    original_url = db.Column(db.String(512), nullable=False)
-    short_url = db.Column(db.String(10), unique=True, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    
-    def __init__(self, original_url, short_url):
-        self.original_url = original_url
-        self.short_url = short_url
-    
-    @staticmethod
-    def generate_short_url(length=6):
-        characters = string.ascii_letters + string.digits
-        return ''.join(random.choice(characters) for _ in range(length))
+    id = Column(Integer, primary_key=True)
+    original_url = Column(String(500), nullable=False)
+    short_url = Column(String(10), unique=True, nullable=False)
+    clicks = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    click_events = relationship('ClickEvent', backref='url', lazy=True)
+
+class ClickEvent(db.Model):
+    id = Column(Integer, primary_key=True)
+    url_id = Column(Integer, ForeignKey('url.id'), nullable=False)
+    clicked_at = Column(DateTime, default=datetime.utcnow)
