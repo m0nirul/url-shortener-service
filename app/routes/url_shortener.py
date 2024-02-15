@@ -1,33 +1,38 @@
-from flask import Blueprint, request, jsonify, redirect
-from ..models import Url, ClickEvent, db
-from ..utils import generate_short_url
-from sqlalchemy.exc import IntegrityError
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.models import Url, Click
+from app.database import get_db
+from app.utils import generate_short_url
+from datetime import datetime
 
-url_shortener_bp = Blueprint('url_shortener', __name__)
+router = APIRouter()
 
-@url_shortener_bp.route('/shorten', methods=['POST'])
-def shorten_url():
-    original_url = request.json.get('url')
-    if not original_url:
-        return jsonify({'error': 'URL is required'}), 400
-    short_url = generate_short_url()
-    new_url = Url(original_url=original_url, short_url=short_url)
-    db.session.add(new_url)
-    try:
-        db.session.commit()
-    except IntegrityError:
-        db.session.rollback()
-        return jsonify({'error': 'URL already shortened'}), 400
-    return jsonify({'short_url': short_url}), 201
+@router.post('/shorten')
+async def shorten_url(original_url: str, db: Session = Depends(get_db)):
+    short_url = generate_short_url(original_url)
+    url = Url(original_url=original_url, short_url=short_url)
+    db.add(url)
+    db.commit()
+    db.refresh(url)
+    return {'short_url': short_url}
 
-@url_shortener_bp.route('/<short_url>', methods=['GET'])
-def redirect_to_url(short_url):
-    url = Url.query.filter_by(short_url=short_url).first()
-    if url:
-        url.clicks += 1
-        db.session.commit()
-        click_event = ClickEvent(url_id=url.id)
-        db.session.add(click_event)
-        db.session.commit()
-        return redirect(url.original_url)
-    return jsonify({'error': 'URL not found'}), 404
+@router.get('/{short_url}')
+async def redirect_to_url(short_url: str, db: Session = Depends(get_db)):
+    url = db.query(Url).filter(Url.short_url == short_url).first()
+    if not url:
+        raise HTTPException(status_code=404, detail='URL not found')
+    url.clicks += 1
+    db.commit()
+    db.refresh(url)
+    click = Click(url_id=url.id, clicked_at=datetime.utcnow())
+    db.add(click)
+    db.commit()
+    return {'original_url': url.original_url}
+
+@router.get('/stats/{short_url}')
+async def get_url_stats(short_url: str, db: Session = Depends(get_db)):
+    url = db.query(Url).filter(Url.short_url == short_url).first()
+    if not url:
+        raise HTTPException(status_code=404, detail='URL not found')
+    click_count = db.query(Click).filter(Click.url_id == url.id).count()
+    return {'original_url': url.original_url, 'clicks': click_count}
