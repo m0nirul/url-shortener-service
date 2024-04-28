@@ -4,4 +4,4 @@ A simple URL shortening service with API endpoints
 
 ## Updates
 
-Commit 4
+Commit 12
