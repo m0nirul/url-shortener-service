@@ -1,14 +1,26 @@
-from flask import Blueprint, request, jsonify
-from app.utils import generate_short_url, save_url_mapping
+from flask import request, jsonify
+from app.utils import generate_short_url, validate_url
+from app.models import UrlModel
 
-url_shortener_bp = Blueprint('url_shortener', __name__)
+
 
 @url_shortener_bp.route('/shorten', methods=['POST'])
 def shorten_url():
-    data = request.json
-    original_url = data.get('url')
-    if not original_url:
-        return jsonify({'error': 'URL is required'}), 400
+    original_url = request.json.get('url')
+    if not validate_url(original_url):
+        return jsonify({'error': 'Invalid URL'}), 400
+    
     short_url = generate_short_url(original_url)
-    save_url_mapping(short_url, original_url)
+    url_entry = UrlModel(original_url=original_url, short_url=short_url)
+    url_entry.save()
     return jsonify({'short_url': short_url}), 201
+
+
+
+@url_shortener_bp.route('/<short_url>', methods=['GET'])
+def redirect_to_url(short_url):
+    url_entry = UrlModel.find_by_short_url(short_url)
+    if url_entry:
+        url_entry.increment_click_count()
+        return redirect(url_entry.original_url)
+    return jsonify({'error': 'URL not found'}), 404
