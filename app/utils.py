@@ -1,20 +1,9 @@
 import re
-from urllib.parse import urlparse
 
 
-
-def generate_short_url(original_url):
-    # Dummy implementation for generating short URL
-    return 'short_' + original_url[-5:]
-
-
-
-def validate_url(url):
-    parsed = urlparse(url)
-    return bool(parsed.netloc) and bool(parsed.scheme)
-
-
-
-def encode_url(url):
-    # Encode URL to handle special characters
-    return re.sub(r'[^a-zA-Z0-9]', '', url)
+def shorten_url(original_url: str) -> str:
+    # Remove special characters and ensure URL is clean
+    clean_url = re.sub(r'[^a-zA-Z0-9-]', '', original_url)
+    # Implement URL shortening logic here
+    shortened_url = clean_url[:6]  # Placeholder logic
+    return shortened_url
