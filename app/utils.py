@@ -1,9 +1,16 @@
-import re
+import urllib.parse
 
+def decode_url(url: str) -> str:
+    return urllib.parse.unquote(url)
 
-def shorten_url(original_url: str) -> str:
-    # Remove special characters and ensure URL is clean
-    clean_url = re.sub(r'[^a-zA-Z0-9-]', '', original_url)
-    # Implement URL shortening logic here
-    shortened_url = clean_url[:6]  # Placeholder logic
-    return shortened_url
+def encode_url(url: str) -> str:
+    return urllib.parse.quote(url, safe='')
+
+# Add this function to handle URL decoding
+
+def safe_decode_url(url: str) -> str:
+    try:
+        return urllib.parse.unquote(url)
+    except Exception as e:
+        print(f"Error decoding URL: {e}")
+        return url
