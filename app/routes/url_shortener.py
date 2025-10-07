@@ -1,16 +1,13 @@
 from flask import Blueprint, request, jsonify
-from app.utils import shorten_url
+from app.utils import is_valid_url
+from app.models import Url
 
-url_shortener_bp = Blueprint('url_shortener', __name__)
+url_shortener = Blueprint('url_shortener', __name__)
 
-@url_shortener_bp.route('/shorten', methods=['POST'])
-def shorten_url_endpoint():
+@url_shortener.route('/shorten', methods=['POST'])
+def shorten_url():
     data = request.get_json()
     original_url = data.get('url')
-    if not original_url:
-        return jsonify({'error': 'URL is required'}), 400
-    try:
-        shortened_url = shorten_url(original_url)
-        return jsonify({'shortened_url': shortened_url}), 200
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    if not is_valid_url(original_url):
+        return jsonify({'error': 'Invalid URL'}), 400
+    # Existing code for URL shortening

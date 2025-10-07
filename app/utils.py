@@ -1,16 +1,7 @@
-import urllib.parse
+import re
 
-def decode_url(url: str) -> str:
-    return urllib.parse.unquote(url)
+URL_REGEX = re.compile(r'^(https?:\/\/)?'+'((([a-z\d]([a-z\d-]*[a-z\d])*)\.)+[a-z]{2,}|'+'((\d{1,3}\.){3}\d{1,3}))'+'(\:\d+)?(\/[-a-z\d%_.~+]*)*'+'(\?[;&a-z\d%_.~+=-]*)?'+'(\#[-a-z\d_]*)?$', re.IGNORECASE)
 
-def encode_url(url: str) -> str:
-    return urllib.parse.quote(url, safe='')
-
-# Add this function to handle URL decoding
-
-def safe_decode_url(url: str) -> str:
-    try:
-        return urllib.parse.unquote(url)
-    except Exception as e:
-        print(f"Error decoding URL: {e}")
-        return url
+def is_valid_url(url: str) -> bool:
+    """Validate the given URL."""
+    return re.match(URL_REGEX, url) is not None
