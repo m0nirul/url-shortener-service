@@ -7,28 +7,37 @@ A simple URL shortening service with API endpoints.
 - Click tracking
 - REST API
 
-## Installation
-
-```bash
-pip install -r requirements.txt
-```
-
-## Usage
+## API Usage
 
 ### Shorten a URL
 
-```bash
-curl -X POST http://localhost:5000/shorten -d '{"url": "http://example.com"}' -H "Content-Type: application/json"
+```http
+POST /api/shorten
+Content-Type: application/json
+
+{
+  "url": "https://example.com"
+}
 ```
 
-### Get a Shortened URL
+**Response**
 
-```bash
-curl http://localhost:5000/{short_code}
+```json
+{
+  "short_url": "http://short.ly/abc123"
+}
 ```
 
-### Track Clicks
+### Get URL Clicks
 
-```bash
-curl http://localhost:5000/track/{short_code}
+```http
+GET /api/clicks/{short_url}
+```
+
+**Response**
+
+```json
+{
+  "clicks": 42
+}
 ```
